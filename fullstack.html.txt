@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Registration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>📚 Book Registration</h1>
+
+    <form id="bookForm">
+      <input type="text" id="title" placeholder="Book Title" required>
+      <input type="text" id="author" placeholder="Author" required>
+      <input type="number" id="price" placeholder="Price" required step="0.01">
+      <button type="submit">Add Book</button>
+    </form>
+
+    <h2>Registered Books</h2>
+    <table id="bookTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadBooks() {
+      const response = await fetch('/books');
+      const books = await response.json();
+      const tbody = document.querySelector('#bookTable tbody');
+      tbody.innerHTML = '';
+      books.forEach(book => {
+        const row = `<tr>
+                      <td>${book[0]}</td>
+                      <td>${book[1]}</td>
+                      <td>${book[2]}</td>
+                      <td>${book[3]}</td>
+                    </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value;
+      const author = document.getElementById('author').value;
+      const price = document.getElementById('price').value;
+
+      await fetch('/books', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ title, author, price })
+      });
+
+      document.getElementById('bookForm').reset();
+      loadBooks();
+    });
+
+    loadBooks();
+  </script>
+</body>
+</html>

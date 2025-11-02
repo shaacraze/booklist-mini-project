@@ -1,0 +1,51 @@
+from flask import Flask, request, jsonify, render_template
+import sqlite3
+
+app = Flask(__name__)
+
+# ---------- Database Setup ----------
+def init_db():
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS Book (
+                    book_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    author TEXT NOT NULL,
+                    price REAL NOT NULL
+                )''')
+    conn.commit()
+    conn.close()
+
+init_db()
+
+# ---------- API Routes ----------
+@app.route('/books', methods=['GET'])
+def get_books():
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute("SELECT * FROM Book")
+    books = c.fetchall()
+    conn.close()
+    return jsonify(books)
+
+@app.route('/books', methods=['POST'])
+def add_book():
+    data = request.json
+    title = data['title']
+    author = data['author']
+    price = data['price']
+
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute("INSERT INTO Book (title, author, price) VALUES (?, ?, ?)",
+              (title, author, price))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Book added successfully!"})
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+if __name__ == '__main__':
+    app.run(debug=True)
